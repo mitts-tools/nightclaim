@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nightclaim: stay up for you, without stealing your sleep</title>
+<style>
+:root{--ink:#1b1838;--page:#f1eefb;--line:#d6cff0;--soft:#5c5680;--moon:#ffd66b;--card1:#1c1a45;--card2:#3b2a6b;--ok:#6a5ae0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Avenir Next","Trebuchet MS","Hiragino Maru Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;background:var(--page);color:var(--ink);line-height:1.4;-webkit-text-size-adjust:100%}
+button{font-family:inherit;color:inherit}
+.wrap{max-width:440px;margin:0 auto;padding:14px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.logo{font-weight:800;font-size:20px}
+.logo span{color:var(--ok)}
+.lang{display:flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;flex-shrink:0}
+.lang button{border:0;background:transparent;padding:0 10px;min-height:40px;font-size:13px;font-weight:700;cursor:pointer}
+.lang button.on{background:var(--ink);color:#fff}
+.hero{margin:10px 0 2px;font-size:15px;font-weight:600}
+h2{font-size:13.5px;margin:10px 0 5px;color:var(--soft)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg.five{grid-template-columns:repeat(5,1fr)}
+.seg button{border:1.5px solid var(--line);background:#fff;border-radius:8px;min-height:42px;font-size:13px;font-weight:700;cursor:pointer;padding:2px;line-height:1.1}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 11px;font-size:13.5px;font-weight:700;cursor:pointer}
+.chips button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.card{margin-top:14px;background:linear-gradient(160deg,var(--card1),var(--card2));color:#fff;border-radius:18px;padding:16px 14px 12px;position:relative;overflow:hidden}
+.card:after{content:"";position:absolute;right:-26px;top:-26px;width:96px;height:96px;border-radius:50%;background:var(--moon);opacity:.9;box-shadow:-22px 10px 0 0 var(--card1) inset}
+.kicker{font-size:13px;font-weight:700;opacity:.8;position:relative;z-index:1}
+.head{font-size:25px;line-height:1.15;font-weight:800;margin-top:4px;padding-right:56px;overflow-wrap:anywhere;position:relative;z-index:1}
+.sub{margin-top:6px;font-size:14px;opacity:.9;overflow-wrap:anywhere}
+.bar{display:flex;height:12px;border-radius:999px;overflow:hidden;margin-top:12px;background:rgba(255,255,255,.12)}
+.bar i{display:block;height:100%}
+.bar .me{background:var(--moon)}
+.bar .wd{background:#9d8cff}
+.bar .sl{background:#4b3f99}
+.rows{margin-top:10px;display:grid;gap:5px}
+.row{display:flex;justify-content:space-between;gap:8px;font-size:14.5px}
+.row b{font-size:16px;white-space:nowrap}
+.cost{margin-top:10px;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;font-size:13.5px;font-weight:700;overflow-wrap:anywhere}
+.week{margin-top:10px;font-size:13px;font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.dots{letter-spacing:2px;font-size:15px;white-space:nowrap}
+.foot{display:flex;justify-content:space-between;font-size:12px;margin-top:10px;opacity:.7;gap:8px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.actions button,.actions a{min-height:50px;border-radius:8px;border:1.5px solid var(--ink);background:#fff;font-weight:700;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:var(--ink);padding:4px 6px;line-height:1.15}
+.actions .main{background:var(--ok);border-color:var(--ok);color:#fff;font-size:16px;grid-column:1/-1}
+.actions .main.done{background:#fff;color:var(--ok)}
+.toast{font-size:13px;font-weight:700;text-align:center;min-height:1.4em;margin-top:6px}
+.pro{margin-top:8px;border-top:2px solid var(--ink);padding-top:14px}
+.pro b{display:block;font-size:17px;margin-bottom:4px}
+.pro p{font-size:14px}
+.pro a{display:inline-block;margin-top:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:12px 16px;border-radius:8px;font-size:14px}
+.note{margin-top:14px;font-size:12px;color:var(--soft)}
+button:focus-visible,a:focus-visible{outline:3px solid #b6a8ff;outline-offset:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Night<span>claim</span> 🦉</div>
+    <div class="lang"><button id="lang-en" onclick="setLang('en')">English</button><button id="lang-ja" onclick="setLang('ja')">日本語</button></div>
+  </header>
+  <div class="hero" data-i18n="hero"></div>
+
+  <h2 data-i18n="qWake"></h2>
+  <div class="seg" data-group="wake">
+    <button data-v="1050"></button><button data-v="1080"></button><button data-v="1110"></button>
+    <button data-v="1140"></button><button data-v="1170"></button><button data-v="1200"></button>
+  </div>
+  <h2 data-i18n="qNeed"></h2>
+  <div class="seg" data-group="need">
+    <button data-v="420" data-i18n="h7"></button><button data-v="480" data-i18n="h8"></button><button data-v="540" data-i18n="h9"></button>
+  </div>
+  <h2 data-i18n="qFree"></h2>
+  <div class="seg five" data-group="free">
+    <button data-v="420"></button><button data-v="480"></button><button data-v="540"></button><button data-v="600"></button><button data-v="660"></button>
+  </div>
+  <h2 data-i18n="qLate"></h2>
+  <div class="seg five" data-group="late">
+    <button data-v="660"></button><button data-v="720"></button><button data-v="780"></button><button data-v="840"></button><button data-v="900"></button>
+  </div>
+  <h2 data-i18n="qAct"></h2>
+  <div class="chips" id="acts"></div>
+
+  <div class="card" id="card">
+    <div class="kicker" id="rKick"></div>
+    <div class="head" id="rHead" role="status"></div>
+    <div class="sub" id="rSub"></div>
+    <div class="bar" aria-hidden="true"><i class="me" id="bMe"></i><i class="wd" id="bWd"></i><i class="sl" id="bSl"></i></div>
+    <div class="rows">
+      <div class="row"><span data-i18n="rowPhone"></span><b id="rPhone"></b></div>
+      <div class="row"><span data-i18n="rowLights"></span><b id="rLights"></b></div>
+      <div class="row"><span data-i18n="rowWake"></span><b id="rWake"></b></div>
+    </div>
+    <div class="cost" id="rCost"></div>
+    <div class="week"><span data-i18n="weekLabel"></span><span class="dots" id="rDots"></span></div>
+    <div class="foot"><span data-i18n="estimate"></span><span>nightclaim</span></div>
+  </div>
+
+  <div class="actions">
+    <button class="main" id="kept"></button>
+    <button id="copy" data-i18n="copyBtn"></button>
+    <button id="prompt" data-i18n="promptBtn"></button>
+    <a id="share" target="_blank" rel="noopener" data-i18n="shareBtn" style="grid-column:1/-1"></a>
+  </div>
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <div class="pro">
+    <b data-i18n="proTitle"></b>
+    <p data-i18n="proBody"></p>
+    <a href="【有料版URL】" data-i18n="proBtn"></a>
+  </div>
+  <p class="note" data-i18n="note"></p>
+</div>
+
+<script type="application/json" id="i18n">
+{"en":{
+"hero":"Staying up late because it's the only time that's yours? Claim that time on purpose, and still sleep.",
+"qWake":"I wake up at",
+"qNeed":"Sleep I need",
+"h7":"7 h","h8":"8 h","h9":"9 h",
+"qFree":"I'm finally free at",
+"qLate":"But I usually fall asleep at",
+"qAct":"What I stay up for",
+"aScroll":"📱 Scrolling","aShows":"📺 Shows","aGames":"🎮 Games","aRead":"📚 Reading","aHobby":"🎨 Hobby","aQuiet":"🫖 Quiet time",
+"kickOk":"🦉 Tonight's claim",
+"kickLow":"🦉 Tonight's claim (tight night)",
+"headOk":"{a}–{b} is yours",
+"subOk":"{n} min of guilt-free {act}. No need to steal it from sleep.",
+"headLow":"Only {n} min left for you",
+"headZero":"Your evening leaves 0 min for you",
+"subLow":"That's not weak willpower. Your day has no time that's yours. Take 15 min back earlier (lunch, the commute, right after dinner) so the night doesn't have to.",
+"rowPhone":"📱 Phone down",
+"rowLights":"🌙 Lights out",
+"rowWake":"⏰ Wake up",
+"costLoss":"Your usual {late} costs about {h} h of sleep a week (5 weeknights).",
+"costOk":"Your usual {late} already fits. Keep it up.",
+"weekLabel":"Nights I kept it (7 days)",
+"estimate":"Estimate only",
+"keptBtn":"🌙 I kept it tonight",
+"keptDone":"✓ Kept tonight (tap to undo)",
+"copyBtn":"Copy my night plan",
+"promptBtn":"Copy prompt for ChatGPT / Claude / Gemini",
+"shareBtn":"Share on X",
+"copied":"Copied!",
+"keptToast":"Nice. One night claimed back.",
+"copyText":"🦉 My night plan (Nightclaim)\nMy time: {a}–{b} ({act})\nPhone down: {phone}\nLights out: {lights}\nWake up: {wake}",
+"promptText":"I keep doing \"revenge bedtime procrastination\": I stay up late because the evening is the only time that feels like mine.\nMy facts: I wake at {wake} and need about {need} hours of sleep, so lights out should be {lights}. I'm free from {free}, but I usually fall asleep around {late}. What I stay up for: {act}.\nPlease help me:\n1. A realistic evening plan that protects my own time from {free} and still gets me to bed at {lights}.\n2. A 20-minute wind-down before {lights} without my phone.\n3. Three tiny ways to get 15 minutes of \"my time\" earlier in the day.\n4. One if-then plan for the moment I think \"just one more episode/video\".\nBe kind, no guilt. This is planning help, not medical advice; remind me to see a doctor if I can't sleep even when I go to bed on time.",
+"shareText":"Claiming my night back 🦉 {a}–{b} is mine, lights out {lights}. Nightclaim",
+"shareLow":"My evening has only {n} min that's mine. That's why I stay up 🦉 Nightclaim",
+"proTitle":"Nightclaim Pro ($3)",
+"proBody":"30-night chart, separate weekday/weekend plans, 10 wind-down scripts for the last 20 minutes, and a calendar file that reminds you to put the phone down every night.",
+"proBtn":"Get Pro",
+"note":"A planning guide, not medical advice. Numbers are estimates. If you can't sleep even when you go to bed on time, talk to a doctor. Your taps stay in this browser only."
+},
+"ja":{
+"hero":"夜ふかしは「自分の時間がそこにしかない」から。その時間を先に確保して、ちゃんと眠る。",
+"qWake":"起きる時刻",
+"qNeed":"必要な睡眠",
+"h7":"7時間","h8":"8時間","h9":"9時間",
+"qFree":"やっと自由になる時刻",
+"qLate":"でも、いつも寝てしまう時刻",
+"qAct":"夜にしていること",
+"aScroll":"📱 スマホ","aShows":"📺 動画・ドラマ","aGames":"🎮 ゲーム","aRead":"📚 読書","aHobby":"🎨 趣味","aQuiet":"🫖 ぼーっと",
+"kickOk":"🦉 今夜の取り戻し",
+"kickLow":"🦉 今夜の取り戻し（時間が少ない日）",
+"headOk":"{a}〜{b}はあなたの時間",
+"subOk":"罪悪感なしの{act}が{n}分。睡眠から盗まなくていい。",
+"headLow":"あなたの時間は{n}分だけ",
+"headZero":"夜にあなたの時間が0分",
+"subLow":"意志が弱いのではなく、1日に自分の時間がないだけ。昼休み・通勤・夕食のすぐ後に15分だけ取り戻すと、夜が奪われにくくなります。",
+"rowPhone":"📱 スマホを置く",
+"rowLights":"🌙 消灯",
+"rowWake":"⏰ 起きる",
+"costLoss":"いつもの{late}だと、週に約{h}時間の睡眠を失っています（平日5晩の目安）。",
+"costOk":"いつもの{late}でも間に合っています。この調子で。",
+"weekLabel":"守れた夜（7日）",
+"estimate":"目安です",
+"keptBtn":"🌙 今夜は守れた",
+"keptDone":"✓ 今夜は守れた（押すと取り消し）",
+"copyBtn":"今夜の予定をコピー",
+"promptBtn":"ChatGPT・Gemini・Claudeに貼る指示文をコピー",
+"shareBtn":"Xでシェア",
+"copied":"コピーしました",
+"keptToast":"いいですね。1晩取り戻しました。",
+"copyText":"🦉 今夜の予定（Nightclaim）\n自分の時間：{a}〜{b}（{act}）\nスマホを置く：{phone}\n消灯：{lights}\n起きる：{wake}",
+"promptText":"私は「リベンジ夜ふかし」をしてしまいます。夜しか自分の時間がない気がして、眠いのに起きています。\n状況：{wake}に起き、睡眠は約{need}時間必要なので、消灯は{lights}が目標です。{free}から自由になりますが、いつも{late}ごろまで起きています。夜にしていること：{act}。\nお願い：\n1. {free}からの自分の時間を守りつつ、{lights}に寝られる現実的な夜の予定\n2. {lights}の前の20分、スマホなしで過ごす方法\n3. 昼のうちに「自分の時間」を15分作る小さな工夫を3つ\n4. 「あと1本だけ」と思った瞬間の、もし〜なら〜する、という決めごとを1つ\n責めずに、やさしく。これは予定づくりの手伝いで医療の助言ではありません。時間どおりに布団に入っても眠れない日が続くなら、医師に相談するよう一言添えてください。",
+"shareText":"夜を取り戻す🦉 {a}〜{b}は自分の時間、{lights}に消灯。Nightclaim",
+"shareLow":"夜に自分の時間が{n}分しかない。だから夜ふかししてた🦉 Nightclaim",
+"proTitle":"Nightclaim Pro（$3）",
+"proBody":"30晩の記録グラフ、平日・休日で別の予定、寝る前20分の過ごし方スクリプト10種、毎晩「スマホを置く」時刻を知らせるカレンダー用ファイルつき。",
+"proBtn":"有料版を見る",
+"note":"予定づくりの参考で、医療の助言ではありません。数字は目安です。時間どおりに布団に入っても眠れない日が続くなら、医師に相談してください。入力はこのブラウザの中だけに保存されます。"
+}}
+</script>
+<script>
+var DICT = JSON.parse(document.getElementById('i18n').textContent);
+var LANG = 'en';
+var ACTS = ['aScroll','aShows','aGames','aRead','aHobby','aQuiet'];
+var KEYS = {wake:[1050,1080,1110,1140,1170,1200], need:[420,480,540], free:[420,480,540,600,660], late:[660,720,780,840,900]};
+var state = {wake:'1140', need:'480', free:'540', late:'780', act:'aScroll', kept:[]};
+var cur = null, toastTimer = null;
+
+function $(id){ return document.getElementById(id); }
+function t(k){ var d = DICT[LANG] || DICT.en; return d[k] != null ? d[k] : (DICT.en[k] || k); }
+function fmt(s, o){ return s.replace(/\{(\w+)\}/g, function(m, k){ return o[k] != null ? o[k] : m; }); }
+function save(){ try{ localStorage.setItem('nightclaim', JSON.stringify(state)); }catch(e){} }
+function load(){
+  try{
+    var v = JSON.parse(localStorage.getItem('nightclaim') || 'null');
+    if (!v || typeof v !== 'object') return;
+    Object.keys(KEYS).forEach(function(k){ if (KEYS[k].indexOf(Number(v[k])) >= 0) state[k] = String(v[k]); });
+    if (ACTS.indexOf(v.act) >= 0) state.act = v.act;
+    if (Array.isArray(v.kept)) state.kept = v.kept.filter(function(d){ return typeof d === 'string' && /^\d{4}-\d{1,2}-\d{1,2}$/.test(d); }).slice(-30);
+  }catch(e){}
+}
+// minutes since noon -> clock text
+function clock(m){
+  var tot = ((m + 720) % 1440 + 1440) % 1440, h = Math.floor(tot / 60), mm = tot % 60, p = mm < 10 ? '0' + mm : '' + mm;
+  if (LANG === 'ja') return h + ':' + p;
+  var ap = h < 12 ? 'AM' : 'PM', h12 = h % 12 === 0 ? 12 : h % 12;
+  return h12 + ':' + p + ' ' + ap;
+}
+function shortClock(m){
+  var tot = ((m + 720) % 1440 + 1440) % 1440, h = Math.floor(tot / 60), mm = tot % 60;
+  if (LANG === 'ja') return h + ':' + (mm < 10 ? '0' + mm : mm);
+  var h12 = h % 12 === 0 ? 12 : h % 12;
+  return h12 + (mm ? ':' + (mm < 10 ? '0' + mm : mm) : '') + (h < 12 ? 'am' : 'pm');
+}
+function dayKey(d){ return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function actName(){ var s = t(state.act).replace(/^\S+\s/, ''); return LANG === 'en' ? s.toLowerCase() : s; }
+
+function compute(){
+  var wake = +state.wake, need = +state.need, free = +state.free, late = +state.late;
+  var lights = wake - need, phone = lights - 20;
+  var n = Math.max(0, phone - free);
+  var start = Math.min(free, phone);
+  var lossNight = Math.max(0, late - lights);
+  var weekH = Math.round(lossNight * 5 / 60 * 10) / 10;
+  return {wake:wake, need:need, free:free, late:late, lights:lights, phone:phone, n:n, start:start, weekH:weekH};
+}
+
+function render(){
+  var c = cur = compute(), ok = c.n >= 45;
+  $('rKick').textContent = t(ok ? 'kickOk' : 'kickLow');
+  if (ok){
+    $('rHead').textContent = fmt(t('headOk'), {a: clock(c.start), b: clock(c.phone)});
+    $('rSub').textContent = fmt(t('subOk'), {n: c.n, act: actName()});
+  } else {
+    $('rHead').textContent = c.n > 0 ? fmt(t('headLow'), {n: c.n}) : t('headZero');
+    $('rSub').textContent = t('subLow');
+  }
+  $('rPhone').textContent = clock(c.phone);
+  $('rLights').textContent = clock(c.lights);
+  $('rWake').textContent = clock(c.wake) + ' (' + (c.need / 60) + (LANG === 'ja' ? '時間' : ' h') + ')';
+  var total = c.wake - c.start;
+  $('bMe').style.width = (c.n / total * 100) + '%';
+  $('bWd').style.width = (20 / total * 100) + '%';
+  $('bSl').style.width = (c.need / total * 100) + '%';
+  $('rCost').textContent = c.weekH > 0 ? fmt(t('costLoss'), {late: clock(c.late), h: c.weekH}) : fmt(t('costOk'), {late: clock(c.late)});
+  var dots = [], now = new Date();
+  for (var i = 6; i >= 0; i--){ var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i); dots.push(state.kept.indexOf(dayKey(d)) >= 0 ? '🌙' : '·'); }
+  $('rDots').textContent = dots.join(' ');
+  var keptToday = state.kept.indexOf(dayKey(now)) >= 0;
+  $('kept').textContent = t(keptToday ? 'keptDone' : 'keptBtn');
+  $('kept').classList.toggle('done', keptToday);
+  var text = ok ? fmt(t('shareText'), {a: shortClock(c.start), b: shortClock(c.phone), lights: shortClock(c.lights)}) : fmt(t('shareLow'), {n: c.n});
+  $('share').href = 'https://x.com/intent/post?text=' + encodeURIComponent(text + (/^https?:$/.test(location.protocol) ? ' ' + location.href : ''));
+}
+
+function paint(){
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.getAttribute('data-i18n')); });
+  $('lang-en').classList.toggle('on', LANG === 'en');
+  $('lang-ja').classList.toggle('on', LANG === 'ja');
+  document.querySelectorAll('.seg').forEach(function(g){
+    var k = g.getAttribute('data-group');
+    g.querySelectorAll('button').forEach(function(b){
+      var v = b.getAttribute('data-v');
+      if (k !== 'need') b.textContent = shortClock(+v);
+      b.classList.toggle('on', v === state[k]);
+    });
+  });
+  var box = $('acts'); box.innerHTML = '';
+  ACTS.forEach(function(k){
+    var b = document.createElement('button');
+    b.textContent = t(k);
+    b.className = state.act === k ? 'on' : '';
+    b.onclick = function(){ state.act = k; save(); paint(); };
+    box.appendChild(b);
+  });
+  render();
+}
+function setLang(l){ LANG = l; try{ localStorage.setItem('nightclaim-lang', l); }catch(e){} paint(); }
+function toast(k){ $('toast').textContent = t(k); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ $('toast').textContent = ''; }, 2200); }
+function copy(text){
+  function fallback(){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast('copied'); }catch(e){}
+    document.body.removeChild(ta);
+  }
+  try{
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function(){ toast('copied'); }, fallback);
+    else fallback();
+  }catch(e){ fallback(); }
+}
+
+document.querySelectorAll('.seg').forEach(function(g){
+  var k = g.getAttribute('data-group');
+  g.querySelectorAll('button').forEach(function(b){
+    b.onclick = function(){ state[k] = b.getAttribute('data-v'); save(); paint(); };
+  });
+});
+$('kept').onclick = function(){
+  var d = dayKey(new Date()), i = state.kept.indexOf(d);
+  if (i >= 0) state.kept.splice(i, 1); else { state.kept.push(d); state.kept = state.kept.slice(-30); toast('keptToast'); }
+  save(); render();
+};
+$('copy').onclick = function(){
+  var c = cur;
+  copy(fmt(t('copyText'), {a: clock(c.start), b: clock(c.phone), act: actName(), phone: clock(c.phone), lights: clock(c.lights), wake: clock(c.wake)}));
+};
+$('prompt').onclick = function(){
+  var c = cur;
+  copy(fmt(t('promptText'), {wake: clock(c.wake), need: c.need / 60, lights: clock(c.lights), free: clock(c.free), late: clock(c.late), act: actName()}));
+};
+
+(function init(){
+  var saved = null;
+  try{ saved = localStorage.getItem('nightclaim-lang'); }catch(e){}
+  if (saved === 'en' || saved === 'ja') LANG = saved;
+  else LANG = /^ja/i.test(navigator.language || '') ? 'ja' : 'en';
+  load();
+  paint();
+})();
+// 有料版のURLが入るまでは案内欄を隠す
+var proA = document.querySelector('.pro a'); if (proA.getAttribute('href').charAt(0) === '【') proA.parentNode.style.display = 'none';
+</script>
+</body>
+</html>
